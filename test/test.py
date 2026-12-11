@@ -102,6 +102,7 @@ async def test_reset_and_id(dut):
     assert not host.busy()
     assert int(dut.uo_out.value) == 0x40, "7-segment output must show '-' before any inference"
     assert await host.read(model.RD_ID) == model.CHIP_ID
+    assert await host.read(model.RD_RES) == 0, "the result register is cleared by reset"
 
 
 @cocotb.test()
@@ -238,7 +239,9 @@ async def test_counters(dut):
         await host.op(("run", 0))
     await host.op(("stream", random_acts(rng), 2))
     macs = await host.read(model.RD_MACS0) | (await host.read(model.RD_MACS0 + 1) << 8)
-    cycles = (await host.read(model.RD_CYC0)) | (await host.read(model.RD_CYC0 + 1) << 8)
+    cycles = 0
+    for i in range(3):
+        cycles |= (await host.read(model.RD_CYC0 + i)) << (8 * i)
     assert macs == 5 * 16 + 16, f"MAC steps {macs}"
     assert 96 < cycles < 400, f"clock count {cycles}"
     await ClockCycles(dut.clk, 20)

@@ -39,13 +39,14 @@ display.
   stay idle, which saves switching energy on the sparse activations that ReLU produces.
 - **Sliding window.** `SHIFT_IN` pushes a new sample into the source buffer and drops the oldest
   one. Together with `RUN` this is a 16-tap FIR filter / 1-D convolution over a sample stream.
-- **Performance counters.** A 16-bit clock counter and a 16-bit counter of executed (not skipped)
+- **Performance counters.** A 24-bit clock counter and a 16-bit counter of executed (not skipped)
   MAC steps.
 - **Built-in self-test.** A 16-bit LFSR fills weights and activations, the engine runs and
   requantises, and a 16-bit MISR compresses accumulator and result. After 256 passes the
   signature is compared with a constant: `BIST_PASS` shows the verdict. In loop mode the test
   repeats until the next command and `HEARTBEAT` toggles once per pass, which gives a steady
-  workload for measuring maximum clock frequency and supply current.
+  workload for measuring maximum clock frequency and supply current. The self-test overwrites
+  the weights, both buffers, the scale, the shift and the ReLU setting: load them again after it.
 - **Works with TinyBNN.** The companion project TinyBNN (a hard-wired binarised first layer)
   speaks this byte protocol: wired to this chip's inputs it streams 16 features straight into an
   activation buffer, and TinyNPU Lite computes the programmable output layer from them.
@@ -82,7 +83,7 @@ least 3 clocks apart, so the host does not need to be synchronous to `clk`. Whil
 | 0 | Result (int8) |
 | 4, 5 | Argmax index, argmax value |
 | 6, 7 | Self-test signature, low and high byte |
-| 8, 9 | Clock counter, low and high byte (reading freezes the counters) |
+| 8-10 | Clock counter, low to high byte (reading freezes the counters) |
 | 11, 12 | MAC-step counter, low and high byte |
 | 13 | Status: `{bist_done, bist_pass, bist_fail, argmax_valid, src_sel, relu, zero_skip, mask}` |
 | 14 | Chip ID `0x4C` |

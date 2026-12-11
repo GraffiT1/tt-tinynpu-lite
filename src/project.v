@@ -126,7 +126,7 @@ module tt_um_graffit1_tinynpu_lite (
   reg        am_valid;
   reg [3:0]  out_sel;
   reg [7:0]  out_reg;
-  reg [15:0] cyc;
+  reg [23:0] cyc;
   reg [15:0] macs;
   reg        count_en;
   reg [15:0] lfsr, misr;
@@ -467,6 +467,7 @@ module tt_um_graffit1_tinynpu_lite (
       relu     <= 1'b0;
       shift    <= 4'd0;
       mask     <= 1'b1;
+      res      <= 8'd0;
       am_idx   <= 4'd0;
       am_cnt   <= 4'd0;
       am_valid <= 1'b0;
@@ -486,10 +487,10 @@ module tt_um_graffit1_tinynpu_lite (
   // ------------------------------------------------------------------
   always @(posedge clk) begin
     if (cmd_clear && rxd[2]) begin
-      cyc  <= 16'd0;
+      cyc  <= 24'd0;
       macs <= 16'd0;
     end else if (count_en) begin
-      cyc <= cyc + 16'd1;
+      cyc <= cyc + 24'd1;
       if (step_go) macs <= macs + 16'd1;
     end
   end
@@ -530,6 +531,7 @@ module tt_um_graffit1_tinynpu_lite (
       4'd7:  out_reg <= misr[15:8];
       4'd8:  out_reg <= cyc[7:0];
       4'd9:  out_reg <= cyc[15:8];
+      4'd10: out_reg <= cyc[23:16];
       4'd11: out_reg <= macs[7:0];
       4'd12: out_reg <= macs[15:8];
       4'd13: out_reg <= {bist_done, bist_pass, bist_fail, am_valid, src_sel, relu, zero_skip, mask};
