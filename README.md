@@ -1,8 +1,17 @@
 ![](../../workflows/gds/badge.svg) ![](../../workflows/docs/badge.svg) ![](../../workflows/test/badge.svg) ![](../../workflows/fpga/badge.svg)
 
-# Tiny Tapeout Verilog Project Template
+# TinyNPU Lite - a single-lane W4A8 neural-network inference engine for Tiny Tapeout
+
+One int8 x int4 multiply-accumulate lane with a weight-stationary store, on-chip layer chaining
+through two activation buffers, hardware requantisation (scale, rounding, ReLU, saturation), an
+argmax unit with 7-segment output, zero-skipping, performance counters and an at-speed built-in
+self-test. It is bit-compatible with the 4-lane TinyNPU and trades time for area (1x2 tiles).
 
 - [Read the documentation for project](docs/info.md)
+- Bit-accurate model and protocol encoder: `test/model.py`
+- Run the tests: `cd test && make` (needs `iverilog` and `pip install -r requirements.txt`)
+- MicroPython host driver for the demo board: `tools/tinynpu_lite_host.py`
+- Companion project: TinyBNN, a hard-wired binarised first layer that feeds this chip
 
 ## What is Tiny Tapeout?
 
